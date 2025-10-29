@@ -1,0 +1,154 @@
+https://chatgpt.com/c/68f83b5c-06a8-8329-9c52-ef8c6da86aa8
+
+Project Overview
+
+This repo is a trading research + execution agent system built on top of:
+
+Alpaca API for account info, balances, and trades
+
+MCP servers for modular function calling
+
+Streamlit UI for monitoring and controlling runs
+
+Async agents (agents package) that research market news and decide on trades based on your strategy
+
+Folder / File Roles
+app/
+
+streamlit_app.py → Main dashboard UI.
+
+Shows balances, holdings, recent trades, research notes, and trade summaries.
+
+Lets you start the scheduler, pause, or Run One Cycle Now.
+
+scheduler.py → Handles background scheduling of research/trading cycles (using APScheduler).
+
+When started, runs run_cycle every N minutes.
+
+Also exposes trigger_once for immediate manual execution.
+
+agents_runner.py → Core orchestration.
+
+Defines how one cycle works:
+
+Launches MCP servers for researcher + trader.
+
+Runs Researcher Agent → gathers financial news & insights.  
+
+Fetches account balances from Alpaca via accounts_server.
+
+Runs Trader Agent → uses insights + balances to decide on trades.
+
+Updates state (.runtime_state.json) so UI shows fresh balances, research, logs, and executed orders.
+
+ui_components.py → Helper functions for Streamlit UI.
+
+Components for headers, metrics (cash, portfolio), research tabs, logs, etc.
+
+state.py → Manages runtime state (stored in .runtime_state.json).
+
+Provides get_state() and update_state() so agents and UI can share data.
+
+settings.py → Configuration constants.
+
+Models used, cycle intervals, autorefresh rate, MCP server definitions.
+
+README.md → App-specific readme.
+
+MCP servers (backend utilities)
+
+Each MCP server runs as a standalone microservice exposing tools/resources.
+
+accounts.py → Wrapper around Alpaca REST API.
+
+Methods: get balances, positions, buy, sell, close positions, build summary.
+
+accounts_server.py → MCP server exposing Alpaca tools.
+
+Tools: get_balance, get_holdings, buy_shares, sell_shares, close_all_positions.
+
+Resource: accounts://alpaca/report (JSON account summary).
+
+push_server.py → MCP server to send push notifications (via Pushover).
+
+Lets Trader agent notify you on trades.
+
+db_server.py → MCP server for logging + caching market data.
+
+Tools: log_message, get_logs, cache_market, get_market.
+
+Resources: logs + today’s market snapshot.
+
+market_server.py → MCP server to fetch real-time share prices.
+
+Tool: lookup_share_price(symbol).
+
+database.py → Local SQLite wrapper used by db_server.
+
+Stores logs and cached market snapshots.
+
+alpaca_utils.py → Helper for loading Alpaca API keys from .env.
+
+accounts_client.py → Example MCP client for testing Alpaca tools.
+
+Other files
+
+requirements.txt → All Python dependencies (Streamlit, APScheduler, MCP, Polygon, Alpaca, etc.).
+
+.env.example → Template environment variables file. Copy → .env and fill with your Alpaca + Pushover keys.
+
+run_all.sh → Helper script to launch the system.
+
+⚙️ What happens when you run bash run_all.sh
+
+Starts all MCP servers in the background:
+
+accounts_server.py (Alpaca account + trading)
+
+push_server.py (notifications)
+
+db_server.py (logging)
+
+market_server.py (share prices)
+
+You’ll see messages like:
+
+MCP servers started. PIDs: 1234 1235 1236 1237
+
+
+Launches Streamlit UI:
+
+Opens at http://localhost:8501 (port may vary).
+
+Dashboard appears with:
+
+Status badge (Idle / Running)
+
+Controls: Start Scheduler, Pause, Run One Cycle Now
+
+Account metrics: Cash, Buying Power, Portfolio Value
+
+Holdings table (open positions)
+
+Tabs: AI Research, Trader Summary / Executed Orders
+
+Logs (last N cycles)
+
+When you click:
+
+Start / Update → schedules cycles every N minutes (as set in settings).
+
+Run One Cycle Now → triggers one research + trading loop.
+
+Researcher agent queries financial news / data.
+
+Trader agent reads your Alpaca balances + positions.
+
+Trader agent may buy/sell → executes trades via Alpaca MCP tools.
+
+Logs and push notifications are written.
+
+State is updated → UI refreshes with new balances, holdings, summaries.
+
+Pause → stops background scheduling.
+

@@ -1,0 +1,10 @@
+streamlit>=1.38
+apscheduler>=3.10
+python-dotenv>=1.0
+requests>=2.32
+# your stack
+fastmcp>=0.4
+mcp>=1.0
+polygon-api-client>=1.13
+ipython>=8.26
+streamlit-autorefresh>=1.0
